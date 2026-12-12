@@ -1,0 +1,16 @@
+
+import api from '../api/axiosConfig'
+
+export const getCategories = async () => {
+  const response = await api.get('/categories')
+  return response.data
+}
+
+export const addCategory = async (categoryData) => {
+  const response = await api.post('/categories', categoryData)
+  return response.data
+}
+
+export const deleteCategory = async (id) => {
+  await api.delete(`/categories/${id}`)
+}
