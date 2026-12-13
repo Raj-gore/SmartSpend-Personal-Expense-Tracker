@@ -1,3 +1,4 @@
+
 package com.smartspend.service;
 
 import java.util.List;
@@ -51,6 +52,40 @@ public class CategoryService {
         return categories.stream()
                 .map(this::convertToResponse)
                 .toList();
+    }
+
+    public CategoryResponse updateCategory(
+            Long categoryId,
+            CategoryRequest request,
+            User user) {
+
+        Category category = categoryRepository
+                .findByIdAndUser_Id(categoryId, user.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Category not found"));
+
+        String updatedName = request.getName().trim();
+
+        boolean duplicateExists =
+                categoryRepository.existsByNameIgnoreCaseAndTypeAndUser_Id(
+                        updatedName,
+                        request.getType(),
+                        user.getId());
+
+        if (duplicateExists
+                && !(category.getName().equalsIgnoreCase(updatedName)
+                && category.getType() == request.getType())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Category already exists");
+        }
+
+        category.setName(updatedName);
+        category.setType(request.getType());
+
+        Category updatedCategory = categoryRepository.save(category);
+
+        return convertToResponse(updatedCategory);
     }
 
     public void deleteCategory(Long categoryId, User user) {

@@ -1,18 +1,22 @@
 
 package com.smartspend.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.smartspend.dto.ExpenseRequest;
 import com.smartspend.dto.ExpenseResponse;
+import com.smartspend.dto.CategoryExpenseResponse;
+import com.smartspend.dto.DailyExpenseResponse;
 import com.smartspend.entity.Expense;
 import com.smartspend.entity.User;
 import com.smartspend.repository.ExpenseRepository;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ExpenseService {
 
@@ -22,8 +26,8 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
-    public ExpenseResponse addExpense(
-            ExpenseRequest request, User user) {
+    // Add new expense
+    public ExpenseResponse addExpense(ExpenseRequest request, User user) {
 
         Expense expense = new Expense();
 
@@ -38,18 +42,22 @@ public class ExpenseService {
         return convertToResponse(savedExpense);
     }
 
+    // Get all expenses of a user
     public List<ExpenseResponse> getAllExpenses(User user) {
-    	
+
         List<Expense> expenses =
                 expenseRepository.findAllByUser_Id(user.getId());
 
         return expenses.stream()
                 .map(this::convertToResponse)
                 .toList();
-        
     }
+
+    // Update expense
     public ExpenseResponse updateExpense(
-            Long expenseId, ExpenseRequest request, User user) {
+            Long expenseId,
+            ExpenseRequest request,
+            User user) {
 
         Expense expense = expenseRepository
                 .findByIdAndUser_Id(expenseId, user.getId())
@@ -65,7 +73,8 @@ public class ExpenseService {
 
         return convertToResponse(updatedExpense);
     }
-    
+
+    // Delete expense
     public void deleteExpense(Long expenseId, User user) {
 
         Expense expense = expenseRepository
@@ -76,6 +85,40 @@ public class ExpenseService {
         expenseRepository.delete(expense);
     }
 
+    // Get total expenses grouped by category
+    public List<CategoryExpenseResponse> getExpensesByCategory(User user) {
+
+        List<Object[]> results =
+                expenseRepository.getExpenseTotalsByCategory(user.getId());
+
+        return results.stream()
+                .map(result -> new CategoryExpenseResponse(
+                        (String) result[0],
+                        (BigDecimal) result[1]))
+                .toList();
+    }
+
+    // Get daily expense totals within a date range
+    public List<DailyExpenseResponse> getDailyExpenseTotals(
+            User user,
+            LocalDate startDate,
+            LocalDate endDate) {
+
+        List<Object[]> results = expenseRepository.getDailyExpenseTotals(
+                user.getId(),
+                startDate,
+                endDate
+        );
+
+        return results.stream()
+                .map(result -> new DailyExpenseResponse(
+                        (LocalDate) result[0],
+                        (BigDecimal) result[1]
+                ))
+                .toList();
+    }
+
+    // Convert Expense entity to ExpenseResponse
     private ExpenseResponse convertToResponse(Expense expense) {
 
         return new ExpenseResponse(

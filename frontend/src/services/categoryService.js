@@ -11,6 +11,13 @@ export const addCategory = async (categoryData) => {
   return response.data
 }
 
+
+export const updateCategory = async (id, categoryData) => {
+  const response = await api.put(`/categories/${id}`, categoryData)
+  return response.data
+}
+
+
 export const deleteCategory = async (id) => {
   await api.delete(`/categories/${id}`)
 }
