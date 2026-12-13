@@ -33,18 +33,25 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173"));
+            List.of(
+                "http://localhost:5173",
+                "https://smart-spend-personal-expense-tracker-git-main-raj-gore.vercel.app",
+                "https://smart-spend-personal-expense-tracke.vercel.app"
+            )
+        );
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+        );
 
         configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type"));
+            List.of("Authorization", "Content-Type")
+        );
 
         configuration.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+            new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration("/**", configuration);
 
@@ -65,16 +72,18 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
-            	    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-            	    .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-            	    .requestMatchers(HttpMethod.POST,
-            	        "/api/auth/register",
-            	        "/api/auth/login"
-            	    ).permitAll()
+                .requestMatchers("/actuator/health").permitAll()
 
-            	    .anyRequest().authenticated()
+                .requestMatchers(
+                    HttpMethod.POST,
+                    "/api/auth/register",
+                    "/api/auth/login"
+                ).permitAll()
+
+                .anyRequest().authenticated()
             )
 
             .exceptionHandling(exception -> exception
