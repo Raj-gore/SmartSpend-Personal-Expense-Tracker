@@ -1,0 +1,21 @@
+# Logs
+*.log
+backend/startup-log.txt
+backend/test-log.txt
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Backend - Java/Maven
+backend/target/
+
+# Frontend - Node/Vite
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.idea/
+.vscode/
+*.iml
